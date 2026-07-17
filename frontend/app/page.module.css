@@ -1,0 +1,286 @@
+.page {
+  width: min(920px, calc(100% - 2rem));
+  margin: 0 auto;
+  padding: 2.5rem 0 4rem;
+}
+
+.hero {
+  margin-bottom: 2rem;
+  animation: rise 700ms ease both;
+}
+
+.kicker {
+  margin: 0 0 0.75rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.brand {
+  margin: 0;
+  font-size: clamp(3.2rem, 9vw, 5.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.tagline {
+  margin: 1rem 0 0;
+  max-width: 36rem;
+  font-size: 1.05rem;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.ask {
+  margin-top: 1.75rem;
+  animation: rise 800ms ease both;
+  animation-delay: 80ms;
+}
+
+.label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.row {
+  display: flex;
+  gap: 0.75rem;
+  align-items: stretch;
+}
+
+.input {
+  flex: 1;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  backdrop-filter: blur(8px);
+  border-radius: 14px;
+  padding: 0.95rem 1rem;
+  color: var(--ink);
+  outline: none;
+  box-shadow: var(--shadow);
+}
+
+.input:focus {
+  border-color: rgba(15, 122, 108, 0.55);
+}
+
+.cta {
+  border: 0;
+  border-radius: 14px;
+  padding: 0 1.25rem;
+  min-width: 7rem;
+  background: var(--ink);
+  color: #f7f4ec;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 160ms ease, background 160ms ease;
+}
+
+.cta:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: #162633;
+}
+
+.cta:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.status {
+  margin: 1rem 0 0;
+  min-height: 1.25rem;
+  color: var(--signal);
+  font-size: 0.85rem;
+}
+
+.error {
+  color: var(--danger);
+  font-size: 0.9rem;
+}
+
+.agents {
+  margin-top: 1.75rem;
+  display: grid;
+  gap: 0.9rem;
+}
+
+.agent {
+  padding: 1rem 1.1rem;
+  border-top: 1px solid var(--line);
+  animation: rise 500ms ease both;
+}
+
+.agentTop {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: baseline;
+}
+
+.agentTop h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.role {
+  margin: 0.25rem 0 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.summary {
+  margin: 0.65rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.badge {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.badge.searching {
+  color: var(--warn);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+.badge.done {
+  color: var(--signal);
+}
+
+.badge.error {
+  color: var(--danger);
+}
+
+.consensus {
+  margin-top: 1.5rem;
+  padding: 1.25rem 0;
+  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem 1.5rem;
+  animation: rise 450ms ease both;
+}
+
+.consensus h2 {
+  margin: 0;
+  font-size: 1.8rem;
+}
+
+.ratio {
+  margin: 0.35rem 0 0;
+  font-size: 1.15rem;
+  color: var(--signal);
+}
+
+.smallLabel {
+  margin: 0;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.confidence {
+  margin: 0.35rem 0 0;
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.rationale {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+
+.conflicts {
+  grid-column: 1 / -1;
+}
+
+.conflicts ul {
+  margin: 0.4rem 0 0;
+  padding-left: 1.1rem;
+  color: var(--warn);
+}
+
+.answer {
+  margin-top: 0.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+  animation: rise 500ms ease both;
+}
+
+.answer h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.8rem;
+}
+
+.answerBody {
+  margin: 0;
+  white-space: pre-wrap;
+  font-family: "Sora", sans-serif;
+  line-height: 1.6;
+  color: var(--ink);
+  font-size: 0.98rem;
+}
+
+.sources {
+  margin-top: 1.25rem;
+}
+
+.sources ol {
+  margin: 0.5rem 0 0;
+  padding-left: 1.2rem;
+  line-height: 1.7;
+}
+
+.footer {
+  margin-top: 3rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (max-width: 640px) {
+  .row {
+    flex-direction: column;
+  }
+
+  .cta {
+    min-height: 3rem;
+  }
+
+  .consensus {
+    grid-template-columns: 1fr;
+  }
+}

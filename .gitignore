@@ -1,0 +1,17 @@
+# Quorum
+.env
+.env.local
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+node_modules/
+.next/
+dist/
+.DS_Store
+*.log
+.idea/
+.vscode/
+!.vscode/extensions.json
+.rocketride/
