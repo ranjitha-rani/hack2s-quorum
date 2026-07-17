@@ -26,11 +26,13 @@ def _cache_key(question: str, mode: RunMode) -> tuple[str, RunMode]:
     return (" ".join(question.lower().split()), mode)
 
 
-def _agent_timeout() -> int:
+def _agent_timeout(mode: RunMode) -> int:
+    env_key = "QUORUM_AGENT_TIMEOUT_DEEP_SECONDS" if mode == "deep" else "QUORUM_AGENT_TIMEOUT_SECONDS"
+    default = "180" if mode == "deep" else "75"
     try:
-        return max(20, int(os.getenv("QUORUM_AGENT_TIMEOUT_SECONDS", "75")))
+        return max(20, int(os.getenv(env_key, default)))
     except ValueError:
-        return 75
+        return int(default)
 
 
 def _get_cached(question: str, mode: RunMode) -> QuorumAnswer | None:
@@ -76,24 +78,30 @@ def run_quorum(
 
     findings = []
     agent_ids = ["alpha", "bravo", "charlie"]
+    timeout_seconds = _agent_timeout(mode)
+    active_lanes = {aid: True for aid in agent_ids}
 
     def _run(aid: str):
+        def lane_progress(event_type: str, data: dict[str, Any]) -> None:
+            if active_lanes.get(aid, False):
+                emit(event_type, data=data)
+
         return run_search_agent(
             aid,
             question,
             mode=mode,
-            on_progress=lambda t, d: emit(t, data=d),
+            on_progress=lane_progress,
         )
 
     pool = ThreadPoolExecutor(max_workers=3)
     futures = {pool.submit(_run, aid): aid for aid in agent_ids}
     results = {}
     try:
-        for fut in as_completed(futures, timeout=_agent_timeout()):
+        for fut in as_completed(futures, timeout=timeout_seconds):
             aid = futures[fut]
             results[aid] = fut.result()
     except TimeoutError:
-        emit("status", "One search lane is slow; continuing with available sources…")
+        emit("status", f"One search lane is slow after {timeout_seconds}s; continuing with available sources…")
     finally:
         for fut, aid in futures.items():
             if fut.done() and aid not in results:
@@ -102,8 +110,9 @@ def run_quorum(
                 except Exception as exc:  # noqa: BLE001
                     results[aid] = _timeout_finding(aid, str(exc))
             elif not fut.done():
+                active_lanes[aid] = False
                 fut.cancel()
-                results[aid] = _timeout_finding(aid, f"Timed out after {_agent_timeout()} seconds")
+                results[aid] = _timeout_finding(aid, f"Timed out after {timeout_seconds} seconds")
                 emit("agent_error", data=results[aid].model_dump())
         pool.shutdown(wait=False, cancel_futures=True)
 

@@ -287,6 +287,7 @@ export default function HomePage() {
   const [mode, setMode] = useState<RunMode>("fast");
   const [lastAsked, setLastAsked] = useState("");
   const submittedDisplayRef = useRef("");
+  const runFinalizedRef = useRef(false);
   const [turns, setTurns] = useState<ChatTurn[]>([]);
   const [activeContextId, setActiveContextId] = useState<string | null>(null);
 
@@ -300,6 +301,7 @@ export default function HomePage() {
   }, [consensus]);
 
   function resetUi() {
+    runFinalizedRef.current = false;
     setAgents(INITIAL_AGENTS.map((a) => ({ ...a, sources: [], summary: "", error: null })));
     setConsensus(null);
     setAnswer("");
@@ -486,6 +488,10 @@ export default function HomePage() {
     const data = payload.data || {};
     if (payload.message) setStatus(payload.message);
 
+    if (runFinalizedRef.current && type.startsWith("agent_")) {
+      return;
+    }
+
     if (type === "agent_start") {
       upsertAgent({
         agent_id: String(data.agent_id),
@@ -519,6 +525,7 @@ export default function HomePage() {
       setSources((data.sources as Source[]) || []);
     }
     if (type === "done" && data.answer) {
+      runFinalizedRef.current = true;
       applyFinal(data);
     }
     if (type === "error") {

@@ -114,6 +114,7 @@ Quorum has several guardrails built for hackathon judging:
 - The final writer only cites retrieved source IDs.
 - PDF upload uses a dedicated PDF analysis path, not a fake web-search path.
 - Fast mode is deterministic and demo-safe; deep mode adds local LLM extraction.
+- Fast lanes use `QUORUM_AGENT_TIMEOUT_SECONDS`; deep lanes use `QUORUM_AGENT_TIMEOUT_DEEP_SECONDS` because local LLM extraction is slower.
 
 ---
 
