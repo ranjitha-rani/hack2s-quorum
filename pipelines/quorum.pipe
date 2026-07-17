@@ -320,19 +320,11 @@
       ]
     }
   ],
-  "source": "chat_1",
   "project_id": "d40d1bce-6642-4600-a3e4-2f38d1bad2ef",
   "viewport": {
     "x": 0,
     "y": 0,
     "zoom": 1
   },
-  "version": 1,
-  "isLocked": false,
-  "snapToGrid": true,
-  "snapGridSize": [
-    10,
-    10
-  ],
-  "docRevision": 57
+  "version": 1
 }
