@@ -18,7 +18,7 @@ def build_consensus(question: str, findings: list[AgentFinding]) -> ConsensusRes
             confidence=0.0,
             overlapping_facts=[],
             conflicts=["All search agents failed or returned no facts."],
-            rationale="No grounded evidence available from Linkup-backed agents.",
+            rationale="No grounded evidence available from DuckDuckGo-backed agents.",
         )
 
     payload = {
@@ -71,5 +71,5 @@ def build_consensus(question: str, findings: list[AgentFinding]) -> ConsensusRes
             confidence=confidence,
             overlapping_facts=all_facts[:5],
             conflicts=[] if ok == total else ["Partial agent coverage; treat answer cautiously."],
-            rationale="Heuristic quorum based on successful Linkup-backed agents.",
+            rationale="Heuristic quorum based on successful DuckDuckGo-backed agents.",
         )

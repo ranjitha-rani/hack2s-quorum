@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 from typing import Any, Callable
 
-from .linkup_client import search_web
+from .search_client import search_web
 from .llm import chat_json
 from .models import AgentFinding, Source
 

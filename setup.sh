@@ -12,7 +12,7 @@ pip install -U pip
 pip install -r requirements.txt
 if [[ ! -f .env ]]; then
   cp .env.example .env
-  echo "Created backend/.env — add LINKUP_API_KEY and OPENAI_API_KEY"
+  echo "Created backend/.env — add OPENAI_API_KEY"
 fi
 
 echo "==> Frontend deps"
@@ -24,7 +24,7 @@ npm install
 
 echo ""
 echo "Done."
-echo "1) Edit backend/.env with API keys"
+echo "1) Edit backend/.env with OPENAI_API_KEY"
 echo "2) Terminal A:  cd backend && source .venv/bin/activate && uvicorn main:app --reload --port 8000"
 echo "3) Terminal B:  cd frontend && npm run dev"
 echo "4) Open http://localhost:3000"

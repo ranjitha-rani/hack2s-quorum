@@ -23,7 +23,7 @@ def write_final_answer(
 
     if not sources:
         return (
-            "Unable to produce a grounded answer: no live sources were retrieved from Linkup.",
+            "Unable to produce a grounded answer: no live sources were retrieved from DuckDuckGo.",
             [],
         )
 
@@ -67,7 +67,7 @@ def write_final_answer(
         lines = [
             f"Consensus: {consensus.agreement_ratio} · Confidence {consensus.confidence:.0f}%",
             "",
-            consensus.rationale or "Grounded summary from Linkup sources:",
+            consensus.rationale or "Grounded summary from DuckDuckGo sources:",
             "",
         ]
         for fact in consensus.overlapping_facts[:6]:

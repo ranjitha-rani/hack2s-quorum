@@ -24,7 +24,7 @@ def run_quorum(
                 ProgressEvent(type=event_type, message=message, data=data or {})  # type: ignore[arg-type]
             )
 
-    emit("status", "Searching with three independent Linkup-backed agents…")
+    emit("status", "Searching with three independent DuckDuckGo-backed agents…")
 
     findings = []
     agent_ids = ["alpha", "bravo", "charlie"]

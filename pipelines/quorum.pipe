@@ -1,7 +1,7 @@
 {
   "name": "Quorum Consensus Pipeline",
-  "version": "1.0.0",
-  "description": "HackwithSeattle 2.0 — multi-agent Linkup-grounded consensus research. Deploy this .pipe to RocketRide Cloud.",
+  "version": "1.1.0",
+  "description": "HackwithSeattle 2.0 — multi-agent DuckDuckGo-grounded consensus research. Deploy to RocketRide Cloud. Search runs in FastAPI via DuckDuckGo.",
   "components": [
     {
       "id": "source",
@@ -12,115 +12,26 @@
       }
     },
     {
-      "id": "prompt_prepare",
-      "provider": "prompt",
-      "config": {
-        "prompt": "You are Quorum, a consensus research orchestrator. User question:\n\n{{input}}\n\nCoordinate verification across official, news, and academic evidence. Only trust live web sources."
-      },
-      "input": [{ "lane": "text", "from": "source" }]
-    },
-    {
-      "id": "llm_planner",
-      "provider": "llm_openai",
-      "config": {
-        "model": "gpt-4.1-mini",
-        "temperature": 0.2,
-        "systemPrompt": "Rewrite the user question into three focused web search queries: (1) official/government, (2) news, (3) academic/community. Return plain text with three lines labeled ALPHA:, BRAVO:, CHARLIE:."
-      },
-      "input": [{ "lane": "text", "from": "prompt_prepare" }]
-    },
-    {
-      "id": "http_linkup_alpha",
+      "id": "http_quorum_backend",
       "provider": "http_request",
       "config": {
-        "name": "Linkup Alpha (Official)",
+        "name": "Quorum FastAPI (DuckDuckGo agents)",
         "method": "POST",
-        "url": "https://api.linkup.so/v1/search",
+        "url": "${QUORUM_BACKEND_URL}/webhook/quorum",
         "headers": {
-          "Authorization": "Bearer ${LINKUP_API_KEY}",
           "Content-Type": "application/json"
         },
         "body": {
-          "q": "{{input}} official government USCIS DHS policy",
-          "depth": "standard",
-          "outputType": "searchResults",
-          "includeDomains": [
-            "uscis.gov",
-            "dhs.gov",
-            "whitehouse.gov",
-            "federalregister.gov"
-          ]
+          "question": "{{input}}"
         },
-        "note": "If POST body templating differs in your engine build, use the HTTP tool node from an agent and set Linkup auth in Connection Manager secrets."
-      },
-      "input": [{ "lane": "text", "from": "llm_planner" }]
-    },
-    {
-      "id": "http_linkup_bravo",
-      "provider": "http_request",
-      "config": {
-        "name": "Linkup Bravo (News)",
-        "method": "POST",
-        "url": "https://api.linkup.so/v1/search",
-        "headers": {
-          "Authorization": "Bearer ${LINKUP_API_KEY}",
-          "Content-Type": "application/json"
-        },
-        "body": {
-          "q": "{{input}} latest news Reuters AP Bloomberg",
-          "depth": "standard",
-          "outputType": "searchResults",
-          "includeDomains": [
-            "reuters.com",
-            "apnews.com",
-            "bloomberg.com",
-            "bbc.com"
-          ]
-        }
-      },
-      "input": [{ "lane": "text", "from": "llm_planner" }]
-    },
-    {
-      "id": "http_linkup_charlie",
-      "provider": "http_request",
-      "config": {
-        "name": "Linkup Charlie (Academic)",
-        "method": "POST",
-        "url": "https://api.linkup.so/v1/search",
-        "headers": {
-          "Authorization": "Bearer ${LINKUP_API_KEY}",
-          "Content-Type": "application/json"
-        },
-        "body": {
-          "q": "{{input}} research analysis academic",
-          "depth": "standard",
-          "outputType": "searchResults",
-          "includeDomains": ["arxiv.org", "edu", "github.com"]
-        }
-      },
-      "input": [{ "lane": "text", "from": "llm_planner" }]
-    },
-    {
-      "id": "prompt_consensus",
-      "provider": "prompt",
-      "config": {
-        "prompt": "Merge the three Linkup result sets below. Identify overlapping facts, conflicts, and compute a quorum agreement score. Then write ONE final answer. Cite every factual claim with source URLs. Never invent URLs.\n\nALPHA RESULTS:\n{{alpha}}\n\nBRAVO RESULTS:\n{{bravo}}\n\nCHARLIE RESULTS:\n{{charlie}}"
+        "note": "Set QUORUM_BACKEND_URL to your deployed FastAPI base URL (no trailing slash). Example: https://quorum-api.example.com"
       },
       "input": [
-        { "lane": "text", "name": "alpha", "from": "http_linkup_alpha" },
-        { "lane": "text", "name": "bravo", "from": "http_linkup_bravo" },
-        { "lane": "text", "name": "charlie", "from": "http_linkup_charlie" }
+        {
+          "lane": "text",
+          "from": "source"
+        }
       ]
-    },
-    {
-      "id": "llm_writer",
-      "provider": "llm_openai",
-      "config": {
-        "model": "gpt-4.1-mini",
-        "temperature": 0.2,
-        "systemPrompt": "You are Quorum Writer. Output: (1) Consensus line like '3/3 agree · Confidence NN%', (2) Final answer with [n] citations, (3) Sources list with URLs. Only use provided Linkup sources."
-      },
-      "input": [{ "lane": "text", "from": "prompt_consensus" }]
     },
     {
       "id": "response",
@@ -128,18 +39,20 @@
       "config": {
         "name": "Quorum Response"
       },
-      "input": [{ "lane": "text", "from": "llm_writer" }]
+      "input": [
+        {
+          "lane": "text",
+          "from": "http_quorum_backend"
+        }
+      ]
     }
   ],
   "meta": {
     "hackathon": "HackwithSeattle 2.0",
     "track": "Research Assistant",
-    "mandatory": {
-      "rocketride_cloud": true,
-      "linkup": true,
-      "citations": true
-    },
+    "search": "duckduckgo-html",
     "local_mirror": "backend/agents/pipeline.py",
-    "setup": "Open this file in the RocketRide VS Code extension. If nodes need rewiring, use the canvas — lane names may vary by engine version. Set LINKUP_API_KEY in Connection Manager secrets. Deploy to RocketRide Cloud (cloud.rocketride.ai)."
-  }
+    "setup": "Deploy FastAPI backend, set QUORUM_BACKEND_URL, open this .pipe in RocketRide, deploy to RocketRide Cloud."
+  },
+  "project_id": "4dbf71e4-d5b4-43ad-b6eb-5a97a0140574"
 }

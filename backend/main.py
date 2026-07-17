@@ -19,7 +19,7 @@ load_dotenv()
 
 app = FastAPI(
     title="Quorum",
-    description="Consensus-based AI research assistant — Linkup grounded, RocketRide deployable",
+    description="Consensus-based AI research assistant — DuckDuckGo grounded, RocketRide deployable",
     version="1.0.0",
 )
 

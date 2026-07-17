@@ -4,49 +4,32 @@
 **Quorum**
 
 ## One-liner
-A consensus-based research assistant that reduces hallucinations by requiring multiple independent Linkup-grounded agents to agree before answering — running as a production pipeline on RocketRide Cloud.
+A consensus-based research assistant that reduces hallucinations by requiring multiple independent DuckDuckGo-grounded agents to agree before answering — running as a production pipeline on RocketRide Cloud.
 
 ## Problem
-LLMs invent papers, quotes, and policy details. Single-search RAG still collapses into one model’s synthesis. High-stakes questions (immigration policy, regulations, research) need **live sources** and **multi-agent agreement**.
+LLMs invent papers, quotes, and policy details. High-stakes questions need **live sources** and **multi-agent agreement**.
 
 ## Solution
 1. Fan-out to three specialized search agents (official / news / academic)
-2. Each agent calls **Linkup** for live web results (domain-biased)
-3. **Consensus engine** scores overlap vs conflict (quorum)
+2. Each agent calls **DuckDuckGo** for live web results (domain-biased)
+3. **Consensus engine** scores overlap vs conflict
 4. **Writer** emits one answer with URL citations only from retrieved sources
-5. Entire flow packaged as `pipelines/quorum.pipe` on **RocketRide Cloud**
+5. Packaged as `pipelines/quorum.pipe` on **RocketRide Cloud**
 
 ## RocketRide Cloud pipeline structure
-`Webhook → (Linkup Alpha ∥ Linkup Bravo ∥ Linkup Charlie) → Consensus prompt → Writer LLM → Response`
+`Webhook → HTTP(FastAPI /webhook/quorum) → Response`  
+(or native fan-out nodes calling the same agent logic)
 
-Local mirror for UI streaming: `backend/agents/pipeline.py`
+Local mirror: `backend/agents/pipeline.py`
 
-## Linkup integration
-- API: `/v1/search` via Python SDK (`linkup-sdk`) and/or HTTP nodes in `.pipe`
-- Modes used: `depth=standard`, `outputType=searchResults`
-- Domain filters encode agent personalities
+## DuckDuckGo integration
+- Live web search via DuckDuckGo HTML (`backend/agents/search_client.py`, httpx)
+- Domain bias via `site:` operators + post-filter
 - Writer forbidden from inventing URLs
 
-## Example cited output
-```
-Consensus: 3/3 agree · Confidence 91%
-
-USCIS guidance on H-1B indicates … [1]. Major outlets similarly report … [2].
-
-Sources:
-[1] https://www.uscis.gov/...
-[2] https://www.reuters.com/...
-```
-
-## Demo script (90 seconds)
-1. Open UI → paste “What are the latest H1B changes?”
-2. Show Alpha/Bravo/Charlie lighting up with source counts
-3. Show consensus 3/3 + confidence
-4. Click a citation URL (live page)
-5. Switch to RocketRide Cloud dashboard → show pipeline trace / deploy
-
-## Repo deliverables
-- Source code (this repo)
-- Working prototype (UI + Cloud pipeline)
-- This description
-- Optional: 1-min loom + 5-slide deck
+## Demo script
+1. UI → “What are the latest H1B changes?”
+2. Show Alpha/Bravo/Charlie source counts
+3. Show consensus + confidence
+4. Click a citation
+5. Show RocketRide Cloud deploy/trace

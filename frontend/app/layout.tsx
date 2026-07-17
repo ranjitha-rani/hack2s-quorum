@@ -4,7 +4,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Quorum — Consensus Research",
   description:
-    "Multi-agent research assistant grounded in live Linkup sources, running on RocketRide Cloud.",
+    "Multi-agent research assistant grounded in live DuckDuckGo sources, running on RocketRide Cloud.",
 };
 
 export default function RootLayout({

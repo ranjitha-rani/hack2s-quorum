@@ -212,7 +212,7 @@ export default function HomePage() {
   return (
     <main className={styles.page}>
       <header className={styles.hero}>
-        <p className={`${styles.kicker} mono`}>HackwithSeattle 2.0 · Linkup × RocketRide</p>
+        <p className={`${styles.kicker} mono`}>HackwithSeattle 2.0 · DuckDuckGo × RocketRide</p>
         <h1 className={`${styles.brand} display`}>Quorum</h1>
         <p className={styles.tagline}>
           Three independent agents search the live web. They must agree before you get an answer.
@@ -310,7 +310,7 @@ export default function HomePage() {
       ) : null}
 
       <footer className={`${styles.footer} mono`}>
-        Grounded by Linkup · Orchestrated for RocketRide Cloud
+        Grounded by DuckDuckGo · Orchestrated for RocketRide Cloud
       </footer>
     </main>
   );
