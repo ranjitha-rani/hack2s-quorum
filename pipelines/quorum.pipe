@@ -1,58 +1,333 @@
 {
-  "name": "Quorum Consensus Pipeline",
-  "version": "1.1.0",
-  "description": "HackwithSeattle 2.0 — multi-agent DuckDuckGo-grounded consensus research. Deploy to RocketRide Cloud. Search runs in FastAPI via DuckDuckGo.",
   "components": [
     {
-      "id": "source",
-      "provider": "webhook",
+      "id": "chat_1",
+      "provider": "chat",
+      "name": "1 Research Intake",
       "config": {
-        "type": "webhook",
-        "name": "Quorum Webhook"
+        "hideForm": true,
+        "mode": "Source",
+        "parameters": {},
+        "type": "chat"
+      },
+      "ui": {
+        "position": {
+          "x": 0,
+          "y": 160
+        },
+        "nodeType": "default",
+        "formDataValid": true
       }
     },
     {
-      "id": "http_quorum_backend",
-      "provider": "http_request",
+      "id": "agent_rocketride_1",
+      "provider": "agent_rocketride",
+      "name": "2 Quorum Orchestrator",
       "config": {
-        "name": "Quorum FastAPI (DuckDuckGo agents)",
-        "method": "POST",
-        "url": "${QUORUM_BACKEND_URL}/webhook/quorum",
-        "headers": {
-          "Content-Type": "application/json"
+        "agent_description": "Judge-facing RocketRide orchestrator for Quorum. It receives a research task, invokes three RocketRide sub-agents as parallel source lanes, calls the consensus/writer API, and returns the cited research brief.",
+        "instructions": [
+          "You are Quorum, a grounded consensus research orchestrator for HackwithSeattle 2.0.",
+          "For every user question, URL analysis task, or source-collection comparison, run a RocketRide wave with three tool calls in parallel: Alpha Source Lane, Bravo Source Lane, and Charlie Source Lane.",
+          "Pass the original user task to each lane. Each lane returns one grounded AgentFinding JSON object with status, role, summary, key_facts, and source URLs.",
+          "After the three lane tools return, call the Consensus Writer API with POST ${QUORUM_BACKEND_URL}/webhook/quorum/finalize. If QUORUM_BACKEND_URL is not configured during local testing, use http://localhost:8000/webhook/quorum/finalize.",
+          "Send JSON body: {\"question\":\"<original user task>\",\"mode\":\"fast\",\"findings\":[<alpha finding>,<bravo finding>,<charlie finding>]}.",
+          "Return only the finalized answer, consensus, source URLs, and agent source counts from the Consensus Writer API. Do not invent facts, URLs, citations, or agent results. If the finalizer reports no sources, say that Quorum could not produce a grounded answer.",
+          "Fast mode is the default for demos because RocketRide handles the multi-agent orchestration while the backend does DuckDuckGo retrieval, direct page verification, quorum scoring, and deterministic citations.",
+          "Pitch framing: Quorum is a research assistant with a built-in citation audit. It does not ask one model to sound confident; it asks three live-web source lanes to prove each other right."
+        ],
+        "max_waves": 8,
+        "parameters": {}
+      },
+      "ui": {
+        "position": {
+          "x": 430,
+          "y": -30
         },
-        "body": {
-          "question": "{{input}}"
-        },
-        "note": "Set QUORUM_BACKEND_URL to your deployed FastAPI base URL (no trailing slash). Example: https://quorum-api.example.com"
+        "nodeType": "default",
+        "formDataValid": true
       },
       "input": [
         {
-          "lane": "text",
-          "from": "source"
+          "lane": "questions",
+          "from": "chat_1"
         }
       ]
     },
     {
-      "id": "response",
-      "provider": "response",
+      "id": "response_answers_1",
+      "provider": "response_answers",
+      "name": "6 Cited Research Brief",
       "config": {
-        "name": "Quorum Response"
+        "laneName": "answers"
+      },
+      "ui": {
+        "position": {
+          "x": 980,
+          "y": -50
+        },
+        "nodeType": "default",
+        "formDataValid": true
       },
       "input": [
         {
-          "lane": "text",
-          "from": "http_quorum_backend"
+          "lane": "answers",
+          "from": "agent_rocketride_1"
+        }
+      ]
+    },
+    {
+      "id": "agent_alpha_lane",
+      "provider": "agent_rocketride",
+      "name": "3A Alpha Sources",
+      "config": {
+        "agent_description": "Alpha retrieves primary papers, benchmarks, official sources, and authoritative documentation for a Quorum research task.",
+        "instructions": [
+          "You are Alpha, Quorum's primary-source lane.",
+          "Call the DuckDuckGo Lane API exactly once with POST ${QUORUM_BACKEND_URL}/webhook/quorum/agent, or http://localhost:8000/webhook/quorum/agent for local testing.",
+          "Send JSON body: {\"agent_id\":\"alpha\",\"question\":\"<original user task>\",\"mode\":\"fast\"}.",
+          "Return the JSON object exactly as the lane API returns it. Do not add extra claims or URLs."
+        ],
+        "max_waves": 3,
+        "parameters": {}
+      },
+      "ui": {
+        "position": {
+          "x": 60,
+          "y": 420
+        },
+        "nodeType": "default",
+        "formDataValid": true
+      },
+      "control": [
+        {
+          "classType": "tool",
+          "from": "agent_rocketride_1"
+        }
+      ]
+    },
+    {
+      "id": "agent_bravo_lane",
+      "provider": "agent_rocketride",
+      "name": "3B Bravo Sources",
+      "config": {
+        "agent_description": "Bravo retrieves surveys, recent reporting, broader analysis, and synthesis sources for a Quorum research task.",
+        "instructions": [
+          "You are Bravo, Quorum's analysis and recency lane.",
+          "Call the DuckDuckGo Lane API exactly once with POST ${QUORUM_BACKEND_URL}/webhook/quorum/agent, or http://localhost:8000/webhook/quorum/agent for local testing.",
+          "Send JSON body: {\"agent_id\":\"bravo\",\"question\":\"<original user task>\",\"mode\":\"fast\"}.",
+          "Return the JSON object exactly as the lane API returns it. Do not add extra claims or URLs."
+        ],
+        "max_waves": 3,
+        "parameters": {}
+      },
+      "ui": {
+        "position": {
+          "x": 420,
+          "y": 420
+        },
+        "nodeType": "default",
+        "formDataValid": true
+      },
+      "control": [
+        {
+          "classType": "tool",
+          "from": "agent_rocketride_1"
+        }
+      ]
+    },
+    {
+      "id": "agent_charlie_lane",
+      "provider": "agent_rocketride",
+      "name": "3C Charlie Sources",
+      "config": {
+        "agent_description": "Charlie retrieves labs, code, repositories, expert/community validation, and implementation evidence for a Quorum research task.",
+        "instructions": [
+          "You are Charlie, Quorum's implementation and community-validation lane.",
+          "Call the DuckDuckGo Lane API exactly once with POST ${QUORUM_BACKEND_URL}/webhook/quorum/agent, or http://localhost:8000/webhook/quorum/agent for local testing.",
+          "Send JSON body: {\"agent_id\":\"charlie\",\"question\":\"<original user task>\",\"mode\":\"fast\"}.",
+          "Return the JSON object exactly as the lane API returns it. Do not add extra claims or URLs."
+        ],
+        "max_waves": 3,
+        "parameters": {}
+      },
+      "ui": {
+        "position": {
+          "x": 780,
+          "y": 420
+        },
+        "nodeType": "default",
+        "formDataValid": true
+      },
+      "control": [
+        {
+          "classType": "tool",
+          "from": "agent_rocketride_1"
+        }
+      ]
+    },
+    {
+      "id": "llm_ollama_1",
+      "provider": "llm_ollama",
+      "name": "Deep Mode LLM",
+      "config": {
+        "profile": "llama3_1-8b",
+        "llama3_1-8b": {
+          "serverbase": "http://localhost:11434/v1"
+        },
+        "parameters": {}
+      },
+      "ui": {
+        "position": {
+          "x": 40,
+          "y": 910
+        },
+        "nodeType": "default",
+        "formDataValid": true
+      },
+      "control": [
+        {
+          "classType": "llm",
+          "from": "agent_rocketride_1"
+        },
+        {
+          "classType": "llm",
+          "from": "agent_alpha_lane"
+        },
+        {
+          "classType": "llm",
+          "from": "agent_bravo_lane"
+        },
+        {
+          "classType": "llm",
+          "from": "agent_charlie_lane"
+        }
+      ]
+    },
+    {
+      "id": "tool_http_request_1",
+      "provider": "tool_http_request",
+      "name": "5 Consensus Writer",
+      "config": {
+        "type": "tool_http_request",
+        "allowGET": true,
+        "allowPOST": true,
+        "allowPUT": false,
+        "allowPATCH": false,
+        "allowDELETE": false,
+        "allowHEAD": false,
+        "allowOPTIONS": false,
+        "rateLimitPerSecond": 3,
+        "rateLimitPerMinute": 30,
+        "maxConcurrentRequests": 3,
+        "urlWhitelist": [
+          {
+            "whitelistPattern": "https?://.*"
+          }
+        ]
+      },
+      "ui": {
+        "position": {
+          "x": 1000,
+          "y": 200
+        },
+        "nodeType": "default",
+        "formDataValid": true
+      },
+      "control": [
+        {
+          "classType": "tool",
+          "from": "agent_rocketride_1"
+        }
+      ]
+    },
+    {
+      "id": "tool_http_lane_api",
+      "provider": "tool_http_request",
+      "name": "4 DuckDuckGo Fetch",
+      "config": {
+        "type": "tool_http_request",
+        "allowGET": false,
+        "allowPOST": true,
+        "allowPUT": false,
+        "allowPATCH": false,
+        "allowDELETE": false,
+        "allowHEAD": false,
+        "allowOPTIONS": false,
+        "rateLimitPerSecond": 3,
+        "rateLimitPerMinute": 60,
+        "maxConcurrentRequests": 3,
+        "urlWhitelist": [
+          {
+            "whitelistPattern": "https?://.*"
+          }
+        ]
+      },
+      "ui": {
+        "position": {
+          "x": 770,
+          "y": 920
+        },
+        "nodeType": "default",
+        "formDataValid": true
+      },
+      "control": [
+        {
+          "classType": "tool",
+          "from": "agent_alpha_lane"
+        },
+        {
+          "classType": "tool",
+          "from": "agent_bravo_lane"
+        },
+        {
+          "classType": "tool",
+          "from": "agent_charlie_lane"
+        }
+      ]
+    },
+    {
+      "id": "memory_internal_1",
+      "provider": "memory_internal",
+      "name": "Memory",
+      "config": {
+        "type": "memory_internal"
+      },
+      "ui": {
+        "position": {
+          "x": 220,
+          "y": 930
+        },
+        "nodeType": "default",
+        "formDataValid": true
+      },
+      "control": [
+        {
+          "classType": "memory",
+          "from": "agent_rocketride_1"
+        },
+        {
+          "classType": "memory",
+          "from": "agent_alpha_lane"
+        },
+        {
+          "classType": "memory",
+          "from": "agent_bravo_lane"
+        },
+        {
+          "classType": "memory",
+          "from": "agent_charlie_lane"
         }
       ]
     }
   ],
-  "meta": {
-    "hackathon": "HackwithSeattle 2.0",
-    "track": "Research Assistant",
-    "search": "duckduckgo-html",
-    "local_mirror": "backend/agents/pipeline.py",
-    "setup": "Deploy FastAPI backend, set QUORUM_BACKEND_URL, open this .pipe in RocketRide, deploy to RocketRide Cloud."
-  },
-  "project_id": "4dbf71e4-d5b4-43ad-b6eb-5a97a0140574"
+  "source": "chat_1",
+  "project_id": "4dbf71e4-d5b4-43ad-b6eb-5a97a0140574",
+  "version": 1,
+  "isLocked": false,
+  "snapToGrid": true,
+  "snapGridSize": [
+    10,
+    10
+  ],
+  "docRevision": 49
 }

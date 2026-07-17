@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import sys
+import argparse
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -13,8 +14,14 @@ from agents.pipeline import run_quorum
 
 
 def main() -> None:
-    question = " ".join(sys.argv[1:]) or "What are the latest H1B changes?"
-    print(f"Question: {question}\n")
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--mode", choices=["fast", "deep"], default="fast")
+    parser.add_argument("question", nargs="*", default=["What are the latest H1B changes?"])
+    args = parser.parse_args()
+
+    question = " ".join(args.question) or "What are the latest H1B changes?"
+    print(f"Question: {question}")
+    print(f"Mode: {args.mode}\n")
 
     def on_progress(event):
         print(f"[{event.type}] {event.message}")
@@ -23,7 +30,7 @@ def main() -> None:
             n = len(event.data.get("sources") or [])
             print(f"  → {name}: {n} sources")
 
-    result = run_quorum(question, on_progress=on_progress)
+    result = run_quorum(question, mode=args.mode, on_progress=on_progress)
     print("\n=== CONSENSUS ===")
     print(json.dumps(result.consensus.model_dump(), indent=2))
     print("\n=== ANSWER ===")

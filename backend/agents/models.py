@@ -5,10 +5,14 @@ from typing import Any, Literal
 from pydantic import BaseModel, Field
 
 
+RunMode = Literal["fast", "deep"]
+
+
 class Source(BaseModel):
     title: str
     url: str
     snippet: str = ""
+    text: str = ""
 
 
 class AgentFinding(BaseModel):
@@ -33,6 +37,7 @@ class ConsensusResult(BaseModel):
 
 class QuorumAnswer(BaseModel):
     question: str
+    mode: RunMode = "fast"
     agents: list[AgentFinding]
     consensus: ConsensusResult
     answer: str
